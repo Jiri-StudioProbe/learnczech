@@ -2,7 +2,7 @@
 
 Website for one-to-one Czech lessons. Built with [Astro](https://astro.build) as plain static files.
 
-> **Status: Milestone 3 of 4** (behaviour). All content, the availability table, Cal.com booking and the analytics hooks are built. Milestone 4 is the accessibility, performance and documentation pass. See the PRD, sections 10 and 11.
+> **Status: v1 complete.** The whole site is built, with placeholder content, and reviewable on GitHub Pages. Before it goes live, see [Moving to learnczech.co.uk](#moving-to-learnczechcouk).
 
 The repository is **public**. Never commit phone numbers, home addresses, bank details, API keys or student information. Git history is permanent.
 
@@ -127,7 +127,38 @@ GitHub's terms don't allow Pages as free hosting for an online business, so the 
 SITE_ENV=production SITE_URL=https://learnczech.co.uk BASE_PATH=/ npm run build
 ```
 
-Upload the contents of `dist/` to the web root of the host. Any host that serves static files works.
+The build stops if any placeholder is left (see [Placeholders](#placeholders)). Otherwise it writes the finished site to `dist/`, including `sitemap.xml` and `robots.txt`, which production builds add.
+
+Upload the **contents** of `dist/` (not the folder itself) to the web root of the host. Any host that serves static files works. Then:
+
+- Set the host's "not found" page to `/404.html`. Netlify, Cloudflare Pages and GitHub Pages pick it up on their own; on Apache, add `ErrorDocument 404 /404.html` to `.htaccess`.
+- Turn on HTTPS. Most hosts do this for you.
+
+## Moving to learnczech.co.uk
+
+Changing the address is a settings change, not a rebuild of the code. Before launch (PRD section 12, "2A"):
+
+1. `npm run placeholders` shows nothing left: real copy, prices, photo, contact email (the mailbox must exist first) and LinkedIn URL.
+2. The privacy notice is written in `src/content/privacy.md`, and covers booking data, email and any analytics.
+3. The Cal.com taster event exists and `calLink` is set. Make a test booking.
+4. The domain points at the new host, and the production build is uploaded.
+5. The domain is verified in Google Search Console, and `https://learnczech.co.uk/sitemap.xml` is submitted.
+6. GitHub Pages is switched off (Settings → Pages) or kept only for drafts.
+
+## Quality checks
+
+What v1 was checked against (PRD section 10), and how to repeat it:
+
+| Check | Result for v1 | How to repeat |
+|---|---|---|
+| Lighthouse, mobile | 100 performance, 100 accessibility, 100 best practices; SEO 100 on a production build (staging scores lower because of `noindex`) | Chrome DevTools → Lighthouse → Mobile, on the staging site |
+| WCAG 2.2 AA | No axe violations on any page at 360 px and 1280 px, menu open or closed. All keyboard stops visible and never hidden under the header. Text contrast 6.3:1 or higher | [axe DevTools](https://www.deque.com/axe/devtools/) extension, plus a run-through with the Tab key |
+| Layout | No sideways scrolling from 320 px to 1440 px | Browser responsive mode |
+| Links | No broken links, anchors or assets with `BASE_PATH` `/learnczech/` and `/` | Click through a local build with each setting |
+| Time zones | `npm test` | `npm test` |
+| Czech text | Every letter in "Příliš žluťoučký kůň úpěl ďábelské ódy" is in each font file; see `/design-review/` on staging | Open `/design-review/` |
+
+Browsers: the site uses only features supported by the last two versions of Chrome, Edge, Firefox and Safari (including iOS). The automated checks ran in Chromium. Look at the staging site in Safari on an iPhone and in Firefox before launch.
 
 ## Project structure
 
@@ -146,7 +177,8 @@ src/
   lib/booking.ts        Cal.com inline embed
   lib/track.ts          analytics wrapper
   styles/tokens.css     design tokens
-  pages/                index, privacy, 404, design review (staging only)
+  pages/                index, privacy, 404; design review (staging only);
+                        sitemap.xml and robots.txt (production only)
 scripts/check-placeholders.mjs
 tests/                  time-zone tests (npm test)
 .github/workflows/deploy.yml
