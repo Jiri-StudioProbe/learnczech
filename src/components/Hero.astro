@@ -1,0 +1,158 @@
+---
+import Button from "./Button.astro";
+import Glyph from "./Glyph.astro";
+import { getSection } from "../lib/content";
+
+const copy = await getSection("hero");
+---
+
+<section class="hero" id="top" aria-labelledby="hero-heading">
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <p class="eyebrow">
+        <span lang="cs">{copy.eyebrow.cs}</span>
+        <span class="eyebrow__en">{copy.eyebrow.en}</span>
+      </p>
+      <h1 id="hero-heading" class="hero__heading">{copy.heading}</h1>
+      <p class="hero__lead">{copy.lead}</p>
+      <div class="hero__actions">
+        <Button href="#book" track="taster_cta_click" trackProps={{ location: "hero" }}>{copy.primaryCta}</Button>
+        <Button href="#packages" variant="secondary">{copy.secondaryCta}</Button>
+      </div>
+      <p class="hero__note">{copy.note}</p>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <figure class="tile tile--hacek">
+        <Glyph letter="č" accent="ochre" />
+        <figcaption lang="cs">háček</figcaption>
+      </figure>
+      <figure class="tile tile--carka">
+        <Glyph letter="á" accent="pine" />
+        <figcaption lang="cs">čárka</figcaption>
+      </figure>
+      <figure class="tile tile--krouzek">
+        <Glyph letter="ů" accent="sage" />
+        <figcaption lang="cs">kroužek</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 1.5rem + 6vw, 7rem) var(--space-section);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-2xl);
+    }
+  }
+
+  .hero__heading {
+    font-size: var(--step-4);
+    max-width: 16ch;
+    font-weight: var(--weight-display);
+  }
+
+  .hero__lead {
+    margin-top: var(--space-m);
+    max-width: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+
+  .hero__note {
+    margin-top: var(--space-s);
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---- Diacritic composition ---- */
+  .hero__art {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+
+  @media (min-width: 56rem) {
+    .hero__art {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, auto);
+    }
+
+    .tile--hacek {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .tile--carka {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+    }
+
+    .tile--krouzek {
+      grid-column: 1;
+      grid-row: 3;
+    }
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-s);
+    min-width: 0;
+    padding: var(--space-s) var(--space-s) var(--space-xs);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-size: clamp(3.5rem, 2rem + 7vw, 8.5rem);
+  }
+
+  .tile--carka {
+    background: var(--color-pine-tint);
+    border-color: transparent;
+  }
+
+  .tile--krouzek {
+    background: var(--color-paper-deep);
+    border-color: transparent;
+  }
+
+  .tile figcaption {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  @media (min-width: 56rem) {
+    .tile {
+      padding: var(--space-m) var(--space-m) var(--space-s);
+    }
+
+    .tile--hacek,
+    .tile--carka {
+      min-height: 17rem;
+    }
+  }
+</style>

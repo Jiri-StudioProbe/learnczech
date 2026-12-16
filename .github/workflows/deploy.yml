@@ -1,0 +1,44 @@
+# Staging deploy: builds the site and publishes it to GitHub Pages on every
+# push to main. Uses Astro's official action (https://github.com/withastro/action).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Allows running this workflow by hand from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; let a running one finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install, build and upload the site
+        uses: withastro/action@v6
+        env:
+          SITE_ENV: staging
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

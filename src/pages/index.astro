@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import WhoFor from "../components/WhoFor.astro";
+import { getSection } from "../lib/content";
+
+const header = await getSection("header");
+---
+
+<BaseLayout>
+  <a slot="skip-link" class="skip-link" href="#main">{header.skipLink}</a>
+  <Header onHome />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <WhoFor />
+    <!-- Milestone 2: how, about, packages, book, companies, faq, footer -->
+  </main>
+</BaseLayout>

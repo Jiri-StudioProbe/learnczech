@@ -1,0 +1,37 @@
+---
+import "../styles/global.css";
+import StagingBar from "../components/StagingBar.astro";
+import { getSection } from "../lib/content";
+import { isProduction } from "../lib/env";
+
+interface Props {
+  /** Page title; defaults to the home page title in src/content/meta.md */
+  title?: string;
+  description?: string;
+}
+
+const meta = await getSection("meta");
+const { title = meta.title, description = meta.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {isProduction ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <slot name="skip-link" />
+    {!isProduction && <StagingBar />}
+    <slot />
+  </body>
+</html>

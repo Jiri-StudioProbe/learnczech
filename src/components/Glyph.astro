@@ -1,0 +1,46 @@
+---
+/**
+ * A Czech letter with its diacritic picked out in an accent colour.
+ * The brand motif: háček (č), čárka (á) and kroužek (ů).
+ *
+ * Two copies of the same glyph sit on top of each other. The top copy is
+ * clipped to show only the letter body, so the mark above shows the accent
+ * colour underneath. Decorative only, hidden from assistive technology.
+ */
+interface Props {
+  letter: "č" | "á" | "ů";
+  accent?: "ochre" | "pine" | "sage";
+  class?: string;
+}
+const { letter, accent = "ochre", class: className } = Astro.props;
+---
+
+<span class:list={["glyph", className]} style={`--glyph-accent: var(--color-${accent})`} aria-hidden="true" lang="cs">
+  <span class="glyph__accent">{letter}</span>
+  <span class="glyph__body">{letter}</span>
+</span>
+
+<style>
+  .glyph {
+    display: inline-grid;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-optical-sizing: auto;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .glyph > span {
+    grid-area: 1 / 1;
+  }
+
+  .glyph__accent {
+    color: var(--glyph-accent);
+  }
+
+  .glyph__body {
+    color: var(--color-ink);
+    /* Fraunces: cut just above the x-height, below the lowest diacritic */
+    clip-path: inset(0.4em 0 0 0);
+  }
+</style>

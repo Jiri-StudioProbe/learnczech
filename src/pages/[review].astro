@@ -1,0 +1,182 @@
+---
+/**
+ * Design review sheet: tokens, type specimen and components in one place.
+ * Built on staging only (getStaticPaths returns nothing in production).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Button from "../components/Button.astro";
+import Glyph from "../components/Glyph.astro";
+import { isProduction } from "../lib/env";
+
+export function getStaticPaths() {
+  return isProduction ? [] : [{ params: { review: "design-review" } }];
+}
+
+const pangram = "Příliš žluťoučký kůň úpěl ďábelské ódy";
+const upper = "PŘÍLIŠ ŽLUŤOUČKÝ KŮŇ ÚPĚL ĎÁBELSKÉ ÓDY";
+const fonts = [
+  { name: "Fraunces (display)", family: "var(--font-display)", weights: [480, 600], italic: true },
+  { name: "Inter (body)", family: "var(--font-body)", weights: [400, 500, 600], italic: false },
+];
+const colours = [
+  ["paper", "Page background"],
+  ["paper-deep", "Alternate section"],
+  ["surface", "Cards"],
+  ["line", "Dividers"],
+  ["ink", "Text"],
+  ["ink-soft", "Secondary text"],
+  ["pine", "Actions"],
+  ["pine-tint", "Tint"],
+  ["ochre", "Háček accent (decorative)"],
+  ["sage", "Kroužek accent (decorative)"],
+  ["placeholder-bg", "Placeholder highlight (staging)"],
+];
+const steps = ["4", "3", "2", "1", "0", "-1"];
+---
+
+<BaseLayout title="Design review | Learn Czech">
+  <Header />
+  <main id="main" class="container review">
+    <h1>Design review</h1>
+    <p class="intro">Tokens from <code>src/styles/tokens.css</code>. Staging only; this page is not built for production.</p>
+
+    <h2>Czech in every weight used</h2>
+    {
+      fonts.map((f) => (
+        <section class="specimen">
+          <h3>{f.name}</h3>
+          {f.weights.map((w) => (
+            <div class="specimen__row" style={`font-family:${f.family};font-weight:${w}`}>
+              <span class="specimen__meta">{w}</span>
+              <p lang="cs">{pangram}</p>
+              <p lang="cs">{upper}</p>
+              {f.italic && (
+                <p lang="cs" style="font-style:italic">
+                  {pangram}
+                </p>
+              )}
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    <h2>Type scale</h2>
+    {
+      steps.map((s) => (
+        <p class="scale" style={`font-size:var(--step-${s});font-family:${Number(s) >= 1 ? "var(--font-display)" : "var(--font-body)"}`}>
+          <span class="specimen__meta">step {s}</span>
+          <span lang="cs">Dobrý den, těší mě.</span>
+        </p>
+      ))
+    }
+
+    <h2>Colour</h2>
+    <ul class="swatches" role="list">
+      {
+        colours.map(([token, use]) => (
+          <li>
+            <span class="swatch" style={`background:var(--color-${token})`} />
+            <code>--color-{token}</code>
+            <span>{use}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>Motif</h2>
+    <div class="glyphs">
+      <Glyph letter="č" accent="ochre" />
+      <Glyph letter="á" accent="pine" />
+      <Glyph letter="ů" accent="sage" />
+    </div>
+
+    <h2>Buttons</h2>
+    <div class="row">
+      <Button href="#">Book a free taster</Button>
+      <Button href="#" variant="secondary">See packages</Button>
+      <Button href="#" size="small">Book a free taster</Button>
+    </div>
+
+    <h2>Placeholder</h2>
+    <p>Hi, I'm <mark class="placeholder">[[NAME]]</mark>. I've been teaching for <mark class="placeholder">[[YEARS_TEACHING]]</mark> years.</p>
+  </main>
+</BaseLayout>
+
+<style>
+  .review {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .review h1 {
+    font-size: var(--step-4);
+  }
+  .review > h2 {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+  .intro {
+    margin-top: var(--space-s);
+    color: var(--color-ink-soft);
+  }
+  .specimen + .specimen {
+    margin-top: var(--space-l);
+  }
+  .specimen h3 {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-ink-soft);
+  }
+  .specimen__row {
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+  }
+  .specimen__meta {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: var(--weight-regular);
+    font-style: normal;
+    color: var(--color-ink-soft);
+  }
+  .scale {
+    line-height: var(--leading-snug);
+    margin-bottom: var(--space-s);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .swatches li {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+  .swatch {
+    height: 4rem;
+    border-radius: var(--radius-m);
+    border: 1px solid var(--color-line);
+  }
+  .glyphs {
+    display: flex;
+    gap: var(--space-xl);
+    font-size: 6rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    align-items: center;
+  }
+</style>

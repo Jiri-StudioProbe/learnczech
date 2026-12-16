@@ -1,0 +1,78 @@
+---
+import Glyph from "./Glyph.astro";
+import { getSection } from "../lib/content";
+
+const copy = await getSection("who");
+// One diacritic per card, in page order: work, partners and family, own reasons
+const marks = [
+  { letter: "č", accent: "ochre" },
+  { letter: "ů", accent: "sage" },
+  { letter: "á", accent: "pine" },
+] as const;
+---
+
+<section class="section who" id="who" aria-labelledby="who-heading">
+  <div class="container">
+    <p class="eyebrow">
+      <span lang="cs">{copy.eyebrow.cs}</span>
+      <span class="eyebrow__en">{copy.eyebrow.en}</span>
+    </p>
+    <h2 id="who-heading" class="section-heading">{copy.heading}</h2>
+
+    <ul class="who__cards" role="list">
+      {
+        copy.cards.map((card, i) => (
+          <li class="card">
+            <Glyph letter={marks[i].letter} accent={marks[i].accent} class="card__glyph" />
+            <h3 class="card__heading">{card.heading}</h3>
+            <p class="card__text">{card.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .who {
+    background: var(--color-paper-deep);
+  }
+
+  .who__cards {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .who__cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-m);
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-m) var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+  }
+
+  .card :global(.card__glyph) {
+    font-size: 3.25rem;
+    margin-bottom: var(--space-2xs);
+  }
+
+  .card__heading {
+    font-size: var(--step-2);
+    font-weight: var(--weight-display);
+  }
+
+  .card__text {
+    color: var(--color-ink-soft);
+  }
+</style>
