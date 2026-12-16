@@ -1,0 +1,58 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Text from "./Text.astro";
+import { getSection } from "../lib/content";
+
+const copy = await getSection("faq");
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-heading">
+  <div class="container">
+    <SectionHead id="faq-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
+
+    <div class="faq__list">
+      {
+        copy.questions.map((item) => (
+          <div class="faq__item">
+            <h3 class="faq__question">
+              <Text value={item.question} />
+            </h3>
+            <p class="faq__answer">
+              <Text value={item.answer} />
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__list {
+    display: grid;
+    gap: 0 var(--space-xl);
+    margin-top: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .faq__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .faq__item {
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq__question {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .faq__answer {
+    margin-top: var(--space-2xs);
+    max-width: 48ch;
+    color: var(--color-ink-soft);
+  }
+</style>

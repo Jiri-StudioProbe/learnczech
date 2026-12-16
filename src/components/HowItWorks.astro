@@ -1,0 +1,75 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Text from "./Text.astro";
+import { getSection } from "../lib/content";
+
+const copy = await getSection("how");
+---
+
+<section class="section how" id="how" aria-labelledby="how-heading">
+  <div class="container">
+    <SectionHead id="how-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
+
+    <ol class="steps" role="list">
+      {
+        copy.steps.map((step, i) => (
+          <li class="step">
+            <span class="step__number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="step__heading">
+              <span class="visually-hidden">{i + 1}. </span>
+              <Text value={step.heading} />
+            </h3>
+            <p class="step__text">
+              <Text value={step.text} />
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-l);
+    }
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-m);
+    border-top: 1.5px solid var(--color-ink);
+  }
+
+  .step__number {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    line-height: 1;
+    color: var(--color-pine);
+  }
+
+  .step__heading {
+    font-size: var(--step-2);
+  }
+
+  .step__text {
+    max-width: 36ch;
+    color: var(--color-ink-soft);
+  }
+</style>

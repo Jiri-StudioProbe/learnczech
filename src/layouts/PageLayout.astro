@@ -1,0 +1,26 @@
+---
+/** Every page: skip link, header, main content, footer. */
+import BaseLayout from "./BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getSection } from "../lib/content";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The home page uses bare #fragment links */
+  onHome?: boolean;
+  noindex?: boolean;
+}
+const { title, description, onHome = false, noindex = false } = Astro.props;
+const header = await getSection("header");
+---
+
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <a slot="skip-link" class="skip-link" href="#main">{header.skipLink}</a>
+  <Header onHome={onHome} />
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+  <Footer onHome={onHome} />
+</BaseLayout>

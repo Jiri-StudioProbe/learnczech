@@ -1,0 +1,155 @@
+---
+import { Image } from "astro:assets";
+import Button from "./Button.astro";
+import SectionHead from "./SectionHead.astro";
+import Text from "./Text.astro";
+import { getSection, getSectionBody } from "../lib/content";
+import { linkedinUrl } from "../lib/contact";
+import { plainTokens } from "../lib/placeholders";
+
+const copy = await getSection("about");
+const story = await getSectionBody("about");
+
+// The photo is src/assets/teacher.jpg (or .jpeg/.png/.webp) once supplied
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/teacher.{jpg,jpeg,png,webp}", { eager: true });
+const photo = Object.values(photos)[0]?.default;
+---
+
+<section class="section about" id="about" aria-labelledby="about-heading">
+  <div class="container about__inner">
+    <div class="about__photo">
+      {
+        photo ? (
+          <Image
+            src={photo}
+            alt={plainTokens(copy.photoAlt)}
+            widths={[400, 640, 960, 1200]}
+            sizes="(min-width: 56rem) 28rem, 100vw"
+            class="about__img"
+          />
+        ) : (
+          <div class="about__photo-placeholder" role="img" aria-label={plainTokens(copy.photoPlaceholder)}>
+            <span aria-hidden="true">
+              <Text value={copy.photoPlaceholder} />
+            </span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="about__text">
+      <SectionHead id="about-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
+      <div class="about__story" set:html={story} />
+
+      <h3 class="about__subheading"><Text value={copy.credentialsHeading} /></h3>
+      <ul class="credentials" role="list">
+        {
+          copy.credentials.map((item) => (
+            <li>
+              <Text value={item} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <Button href={linkedinUrl} missing="LINKEDIN_URL" variant="secondary" track="linkedin_click">
+        {copy.linkedin}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  @media (min-width: 56rem) {
+    .about__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+
+    .about__photo {
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-l));
+    }
+  }
+
+  .about__photo {
+    max-width: 28rem;
+  }
+
+  .about__img,
+  .about__photo-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-l);
+    object-fit: cover;
+  }
+
+  /* Neutral shape, never a stock or generated person (PRD section 8) */
+  .about__photo-placeholder {
+    display: grid;
+    place-items: center;
+    padding: var(--space-m);
+    background:
+      radial-gradient(circle at 50% 38%, var(--color-line) 0 18%, transparent 18.5%),
+      radial-gradient(ellipse at 50% 100%, var(--color-line) 0 42%, transparent 42.5%),
+      var(--color-paper-deep);
+    border: 1.5px dashed var(--color-line-strong);
+    text-align: center;
+    font-size: var(--step--1);
+  }
+
+  .about__photo-placeholder > span {
+    align-self: end;
+  }
+
+  .about__story {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .about__subheading {
+    margin-top: var(--space-xl);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-ink-soft);
+  }
+
+  .credentials {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block: var(--space-s) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .credentials li {
+    position: relative;
+    padding-left: 1.6em;
+  }
+
+  /* A small háček as the bullet */
+  .credentials li::before {
+    content: "";
+    position: absolute;
+    left: 0.25em;
+    top: 0.55em;
+    width: 0.55em;
+    height: 0.55em;
+    border-right: 2px solid var(--color-ochre);
+    border-bottom: 2px solid var(--color-ochre);
+    transform: rotate(45deg) translate(-0.15em, -0.15em);
+  }
+</style>

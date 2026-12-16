@@ -2,31 +2,44 @@
 /**
  * Link styled as a button. Analytics attributes are read by lib/track.ts
  * (Milestone 3): data-track is the event name, data-track-* are its props.
+ *
+ * With no href (for example, the contact email isn't set yet) it renders an
+ * inactive placeholder instead, naming the missing setting.
  */
 interface Props {
-  href: string;
-  variant?: "primary" | "secondary";
+  href?: string | null;
+  /** Token shown when href is missing, e.g. "CONTACT_EMAIL" */
+  missing?: string;
+  variant?: "primary" | "secondary" | "inverse";
   size?: "default" | "small";
   track?: string;
   trackProps?: Record<string, string>;
   class?: string;
 }
-const { href, variant = "primary", size = "default", track, trackProps = {}, class: className } = Astro.props;
+const { href, missing, variant = "primary", size = "default", track, trackProps = {}, class: className } = Astro.props;
 const dataAttrs = Object.fromEntries(Object.entries(trackProps).map(([k, v]) => [`data-track-${k}`, v]));
+const classes = ["button", `button--${variant}`, size === "small" && "button--small", className];
 ---
 
-<a
-  href={href}
-  class:list={["button", `button--${variant}`, size === "small" && "button--small", className]}
-  data-track={track}
-  {...dataAttrs}><slot /></a
->
+{
+  href ? (
+    <a href={href} class:list={classes} data-track={track} {...dataAttrs}>
+      <slot />
+    </a>
+  ) : (
+    <span class:list={[...classes, "button--inactive"]} aria-disabled="true">
+      <slot />
+      {missing && <mark class="placeholder">[[{missing}]]</mark>}
+    </span>
+  )
+}
 
 <style>
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.6em;
     min-height: var(--tap-target);
     padding: 0.7em 1.35em;
     border: 1.5px solid transparent;
@@ -63,10 +76,38 @@ const dataAttrs = Object.fromEntries(Object.entries(trackProps).map(([k, v]) => 
     background: var(--color-surface);
   }
 
+  .button--inverse {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .button--inverse:hover {
+    background: var(--color-surface);
+  }
+
   .button--small {
     min-height: 2.5rem;
     padding: 0.55em 1.05em;
     font-size: var(--step--1);
+  }
+
+  /* Placeholder: a dashed, unclickable outline of the button to come */
+  .button--inactive {
+    flex-wrap: wrap;
+    white-space: normal;
+    background: transparent;
+    border: 1.5px dashed var(--color-placeholder-line);
+    color: var(--color-ink);
+    cursor: not-allowed;
+  }
+
+  .button--inverse.button--inactive {
+    border-color: var(--color-placeholder-bg);
+    color: var(--color-paper);
+  }
+
+  .button--inactive :global(.placeholder) {
+    font-size: 0.75em;
   }
 
   /* keep 44px target on touch screens */

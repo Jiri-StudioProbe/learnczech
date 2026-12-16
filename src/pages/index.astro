@@ -1,19 +1,22 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import Hero from "../components/Hero.astro";
 import WhoFor from "../components/WhoFor.astro";
-import { getSection } from "../lib/content";
-
-const header = await getSection("header");
+import HowItWorks from "../components/HowItWorks.astro";
+import About from "../components/About.astro";
+import Packages from "../components/Packages.astro";
+import Booking from "../components/Booking.astro";
+import Companies from "../components/Companies.astro";
+import Faq from "../components/Faq.astro";
 ---
 
-<BaseLayout>
-  <a slot="skip-link" class="skip-link" href="#main">{header.skipLink}</a>
-  <Header onHome />
-  <main id="main" tabindex="-1">
-    <Hero />
-    <WhoFor />
-    <!-- Milestone 2: how, about, packages, book, companies, faq, footer -->
-  </main>
-</BaseLayout>
+<PageLayout onHome>
+  <Hero />
+  <WhoFor />
+  <HowItWorks />
+  <About />
+  <Packages />
+  <Booking />
+  <Companies />
+  <Faq />
+</PageLayout>

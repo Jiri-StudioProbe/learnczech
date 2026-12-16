@@ -2,7 +2,7 @@
 
 Website for one-to-one Czech lessons. Built with [Astro](https://astro.build) as plain static files.
 
-> **Status: Milestone 1 of 4** (foundation and look). The header, hero and "Who it's for" section are built. The remaining sections, the placeholder checker, booking, availability and analytics come in Milestones 2 to 3. See the PRD, sections 10 and 11.
+> **Status: Milestone 2 of 4** (all content). Every section, the placeholder system and the privacy and 404 pages are built. The availability table, the Cal.com embed and the analytics hooks come in Milestone 3. See the PRD, sections 10 and 11.
 
 The repository is **public**. Never commit phone numbers, home addresses, bank details, API keys or student information. Git history is permanent.
 
@@ -24,6 +24,7 @@ Then open http://localhost:4321.
 | `npm run build:production` | Production build (needs `SITE_URL`, see below) |
 | `npm run preview` | Serve the last build locally |
 | `npm run check` | Type and content checks |
+| `npm run placeholders` | List every fact or piece of copy still to supply |
 
 ## Changing the wording
 
@@ -35,7 +36,24 @@ All copy lives in `src/content/`, one file per section (`hero.md`, `who.md` …)
 
 If a file is broken (a missing line, wrong indentation), the build stops with a message naming the file and field.
 
+Copy that comes as running text (the "About" story, the privacy notice) sits below the second `---` line and is ordinary [Markdown](https://commonmark.org/help/): a blank line starts a new paragraph.
+
 Settings such as the contact email, LinkedIn URL, Cal.com link and teaching hours are in `src/config/site.ts`.
+
+## Placeholders
+
+A fact that hasn't been supplied yet is written `[[TOKEN]]` in the copy, for example `Hi, I'm [[NAME]]`. On the staging site each one is highlighted in yellow.
+
+```bash
+npm run placeholders
+```
+
+lists every one left, with its file and line. It also lists:
+
+- `CONTACT_EMAIL` and `LINKEDIN_URL` while they're empty in `src/config/site.ts`. Until then the email and LinkedIn buttons show as inactive placeholders.
+- `PHOTO` while there's no `src/assets/teacher.jpg` (`.jpeg`, `.png` and `.webp` also work). Use a photo in natural light, looking at the camera, at least 1200 px wide. The site resizes it.
+
+**A production build stops with this list while anything is left.** Staging builds don't.
 
 ## Look and feel
 
@@ -88,7 +106,10 @@ src/
   layouts/              page shell (head, staging bar)
   lib/url.ts            base-path helper for internal links
   lib/env.ts            staging / production switch
+  lib/placeholders.ts   [[TOKEN]] highlighting
+  lib/contact.ts        email and LinkedIn links from the settings
   styles/tokens.css     design tokens
-  pages/                index, design review (staging only)
+  pages/                index, privacy, 404, design review (staging only)
+scripts/check-placeholders.mjs
 .github/workflows/deploy.yml
 ```

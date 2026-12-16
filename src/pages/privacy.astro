@@ -1,0 +1,47 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import Text from "../components/Text.astro";
+import { getSection, getSectionBody } from "../lib/content";
+
+const copy = await getSection("privacy");
+const notice = await getSectionBody("privacy");
+---
+
+<PageLayout title={copy.metaTitle}>
+  <article class="container prose-page">
+    <h1><Text value={copy.title} /></h1>
+    <div class="prose" set:html={notice} />
+  </article>
+</PageLayout>
+
+<style>
+  .prose-page {
+    padding-block: var(--space-2xl) var(--space-section);
+  }
+
+  .prose-page h1 {
+    font-size: var(--step-4);
+  }
+
+  .prose {
+    display: grid;
+    gap: var(--space-s);
+    max-width: var(--measure);
+    margin-top: var(--space-l);
+  }
+
+  .prose :global(h2) {
+    margin-top: var(--space-l);
+    font-size: var(--step-2);
+  }
+
+  .prose :global(h3) {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25em;
+  }
+</style>

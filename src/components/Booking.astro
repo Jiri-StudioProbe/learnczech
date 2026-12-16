@@ -1,0 +1,68 @@
+---
+import Button from "./Button.astro";
+import Glyph from "./Glyph.astro";
+import SectionHead from "./SectionHead.astro";
+import Text from "./Text.astro";
+import { getSection } from "../lib/content";
+import { mailto } from "../lib/contact";
+
+const copy = await getSection("book");
+---
+
+<section class="section book" id="book" aria-labelledby="book-heading">
+  <div class="container">
+    <SectionHead id="book-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
+    <p class="book__intro"><Text value={copy.intro} /></p>
+
+    <!-- Milestone 3: availability table in three time zones -->
+
+    <!-- Milestone 3: Cal.com embed when booking.calLink is set; until then this fallback (F8) -->
+    <div class="booking-panel">
+      <Glyph letter="č" accent="ochre" class="booking-panel__glyph" />
+      <h3 class="booking-panel__heading"><Text value={copy.fallback.heading} /></h3>
+      <p class="booking-panel__text"><Text value={copy.fallback.text} /></p>
+      <Button href={mailto()} missing="CONTACT_EMAIL" track="email_click" trackProps={{ location: "booking" }}>
+        {copy.fallback.cta}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .book__intro {
+    max-width: var(--measure);
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--color-ink-soft);
+  }
+
+  /* About the size of the Cal.com inline calendar it stands in for */
+  .booking-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    min-height: 32rem;
+    margin-top: var(--space-xl);
+    padding: var(--space-xl) var(--space-m);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    text-align: center;
+  }
+
+  .booking-panel :global(.booking-panel__glyph) {
+    font-size: 4.5rem;
+  }
+
+  .booking-panel__heading {
+    font-size: var(--step-2);
+  }
+
+  .booking-panel__text {
+    max-width: 38ch;
+    margin-bottom: var(--space-xs);
+    color: var(--color-ink-soft);
+  }
+</style>

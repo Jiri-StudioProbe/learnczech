@@ -50,4 +50,65 @@ export const collections = {
       cards: z.array(z.object({ heading: text, text })).length(3),
     }),
   ),
+  how: section(
+    "how",
+    z.object({
+      eyebrow,
+      heading: text,
+      steps: z.array(z.object({ heading: text, text })).length(3),
+    }),
+  ),
+  // The story paragraphs are the Markdown body below the front matter
+  about: section(
+    "about",
+    z.object({
+      eyebrow,
+      heading: text,
+      photoPlaceholder: text,
+      photoAlt: text,
+      credentialsHeading: text,
+      credentials: z.array(text).min(1),
+      linkedin: text,
+    }),
+  ),
+  packages: section(
+    "packages",
+    z.object({
+      eyebrow,
+      heading: text,
+      packages: z.array(z.object({ name: text, price: text, text, cta: text })).length(3),
+      note: text,
+    }),
+  ),
+  book: section(
+    "book",
+    z.object({
+      eyebrow,
+      heading: text,
+      intro: text,
+      fallback: z.object({ heading: text, text, cta: text }),
+    }),
+  ),
+  companies: section(
+    "companies",
+    z.object({ eyebrow, heading: text, text, cta: text, emailSubject: text }),
+  ),
+  faq: section(
+    "faq",
+    z.object({
+      eyebrow,
+      heading: text,
+      questions: z.array(z.object({ question: text, answer: text })).min(1),
+    }),
+  ),
+  footer: section(
+    "footer",
+    z.object({ heading: text, cta: text, linkedin: text, privacy: text, copyright: text }),
+  ),
+  // The notice itself is the Markdown body below the front matter
+  privacy: section("privacy", z.object({ title: text, metaTitle: text })),
+  notfound: section(
+    "notfound",
+    z.object({ heading: text, text, cta: text, metaTitle: text }),
+  ),
 };

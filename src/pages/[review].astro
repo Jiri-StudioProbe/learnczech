@@ -3,8 +3,7 @@
  * Design review sheet: tokens, type specimen and components in one place.
  * Built on staging only (getStaticPaths returns nothing in production).
  */
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import Button from "../components/Button.astro";
 import Glyph from "../components/Glyph.astro";
 import { isProduction } from "../lib/env";
@@ -35,9 +34,8 @@ const colours = [
 const steps = ["4", "3", "2", "1", "0", "-1"];
 ---
 
-<BaseLayout title="Design review | Learn Czech">
-  <Header />
-  <main id="main" class="container review">
+<PageLayout title="Design review | Learn Czech">
+  <div class="container review">
     <h1>Design review</h1>
     <p class="intro">Tokens from <code>src/styles/tokens.css</code>. Staging only; this page is not built for production.</p>
 
@@ -97,12 +95,16 @@ const steps = ["4", "3", "2", "1", "0", "-1"];
       <Button href="#">Book a free taster</Button>
       <Button href="#" variant="secondary">See packages</Button>
       <Button href="#" size="small">Book a free taster</Button>
+      <Button missing="CONTACT_EMAIL">Email me to book</Button>
+    </div>
+    <div class="row row--dark">
+      <Button href="#" variant="inverse">Book a free taster</Button>
     </div>
 
     <h2>Placeholder</h2>
     <p>Hi, I'm <mark class="placeholder">[[NAME]]</mark>. I've been teaching for <mark class="placeholder">[[YEARS_TEACHING]]</mark> years.</p>
-  </main>
-</BaseLayout>
+  </div>
+</PageLayout>
 
 <style>
   .review {
@@ -172,6 +174,12 @@ const steps = ["4", "3", "2", "1", "0", "-1"];
     display: flex;
     gap: var(--space-xl);
     font-size: 6rem;
+  }
+  .row--dark {
+    margin-top: var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--color-pine);
   }
   .row {
     display: flex;

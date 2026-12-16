@@ -1,0 +1,18 @@
+---
+/** Eyebrow (a Czech word with its meaning) and the section's h2. */
+import Text from "./Text.astro";
+
+interface Props {
+  id: string;
+  eyebrow: { cs: string; en: string };
+  heading: string;
+  inverse?: boolean;
+}
+const { id, eyebrow, heading, inverse = false } = Astro.props;
+---
+
+<p class:list={["eyebrow", inverse && "eyebrow--inverse"]}>
+  <span lang="cs">{eyebrow.cs}</span>
+  <span class="eyebrow__en">{eyebrow.en}</span>
+</p>
+<h2 id={id} class="section-heading"><Text value={heading} /></h2>

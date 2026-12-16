@@ -1,0 +1,11 @@
+---
+/** Renders a piece of copy, highlighting any [[TOKEN]] placeholders. */
+import { markTokens } from "../lib/placeholders";
+
+interface Props {
+  value: string;
+}
+const { value } = Astro.props;
+---
+
+<Fragment set:html={markTokens(value)} />

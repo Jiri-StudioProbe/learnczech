@@ -1,5 +1,6 @@
 ---
 import Glyph from "./Glyph.astro";
+import SectionHead from "./SectionHead.astro";
 import { getSection } from "../lib/content";
 
 const copy = await getSection("who");
@@ -13,11 +14,7 @@ const marks = [
 
 <section class="section who" id="who" aria-labelledby="who-heading">
   <div class="container">
-    <p class="eyebrow">
-      <span lang="cs">{copy.eyebrow.cs}</span>
-      <span class="eyebrow__en">{copy.eyebrow.en}</span>
-    </p>
-    <h2 id="who-heading" class="section-heading">{copy.heading}</h2>
+    <SectionHead id="who-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
 
     <ul class="who__cards" role="list">
       {

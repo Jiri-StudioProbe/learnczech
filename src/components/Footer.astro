@@ -1,0 +1,114 @@
+---
+import Button from "./Button.astro";
+import Text from "./Text.astro";
+import { getSection } from "../lib/content";
+import { contactEmail, linkedinUrl, mailto } from "../lib/contact";
+import { sectionHref, url } from "../lib/url";
+
+interface Props {
+  onHome?: boolean;
+}
+const { onHome = false } = Astro.props;
+const copy = await getSection("footer");
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__cta">
+      <h2 class="site-footer__heading"><Text value={copy.heading} /></h2>
+      <Button href={sectionHref("book", onHome)} variant="inverse" track="taster_cta_click" trackProps={{ location: "footer" }}>
+        {copy.cta}
+      </Button>
+    </div>
+
+    <div class="site-footer__meta">
+      <ul class="site-footer__links" role="list">
+        <li>
+          {
+            contactEmail ? (
+              <a href={mailto()} data-track="email_click" data-track-location="footer">
+                {contactEmail}
+              </a>
+            ) : (
+              <mark class="placeholder">[[CONTACT_EMAIL]]</mark>
+            )
+          }
+        </li>
+        <li>
+          {
+            linkedinUrl ? (
+              <a href={linkedinUrl} data-track="linkedin_click">
+                {copy.linkedin}
+              </a>
+            ) : (
+              <span class="site-footer__inactive" aria-disabled="true">
+                {copy.linkedin} <mark class="placeholder">[[LINKEDIN_URL]]</mark>
+              </span>
+            )
+          }
+        </li>
+        <li><a href={url("/privacy/")}>{copy.privacy}</a></li>
+      </ul>
+      <p class="site-footer__copyright">© {year} {copy.copyright}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-section) var(--space-l);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .site-footer__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-bottom: var(--space-2xl);
+  }
+
+  .site-footer__heading {
+    font-size: var(--step-3);
+  }
+
+  .site-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid color-mix(in srgb, var(--color-paper) 25%, transparent);
+    font-size: var(--step--1);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    color: var(--color-paper);
+  }
+
+  .site-footer :focus-visible {
+    outline-color: var(--color-paper);
+  }
+
+  .site-footer__copyright {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    color: color-mix(in srgb, var(--color-paper) 80%, var(--color-ink));
+  }
+</style>

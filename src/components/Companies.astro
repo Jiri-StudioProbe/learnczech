@@ -1,0 +1,53 @@
+---
+import Button from "./Button.astro";
+import SectionHead from "./SectionHead.astro";
+import Text from "./Text.astro";
+import { getSection } from "../lib/content";
+import { mailto } from "../lib/contact";
+
+const copy = await getSection("companies");
+---
+
+<section class="section companies" id="companies" aria-labelledby="companies-heading">
+  <div class="container companies__inner">
+    <div>
+      <SectionHead id="companies-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
+      <p class="companies__text"><Text value={copy.text} /></p>
+    </div>
+    <div class="companies__action">
+      <Button href={mailto(copy.emailSubject)} missing="CONTACT_EMAIL" track="company_enquiry_click">
+        {copy.cta}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .companies {
+    background: var(--color-pine-tint);
+  }
+
+  .companies__inner {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  @media (min-width: 56rem) {
+    .companies__inner {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+
+    .companies__action {
+      justify-self: end;
+    }
+  }
+
+  .companies__text {
+    max-width: var(--measure);
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+</style>
