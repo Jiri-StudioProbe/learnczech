@@ -36,5 +36,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <slot name="skip-link" />
     {!isProduction && <StagingBar />}
     <slot />
+    <script>
+      import { trackClicks } from "../lib/track";
+      trackClicks();
+    </script>
   </body>
 </html>

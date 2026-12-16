@@ -13,7 +13,8 @@
     "build:production": "SITE_ENV=production astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "placeholders": "node scripts/check-placeholders.mjs"
+    "placeholders": "node scripts/check-placeholders.mjs",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

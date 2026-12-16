@@ -1,0 +1,131 @@
+---
+/**
+ * F4–F6: weekly hours from src/config/site.ts in every display zone.
+ * Worked out at build time for the week of the build, from IANA zones.
+ */
+import { site } from "../config/site";
+import { availabilityRows, formatDays, weeklyAvailability } from "../lib/availability";
+
+interface Props {
+  caption: string;
+  daysHeading: string;
+}
+const { caption, daysHeading } = Astro.props;
+const zones = weeklyAvailability(site.availability);
+const rows = availabilityRows(zones);
+---
+
+<div class="availability">
+  <table>
+    <caption>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">{daysHeading}</span></th>
+        {zones.map((zone) => <th scope="col">{zone.label}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row">{formatDays(row.days)}</th>
+            {row.ranges.map((range) => (
+              <td>
+                {range.day !== row.days[0] && <span class="availability__day">{range.day} </span>}
+                <span class="availability__time">{range.start}</span>
+                <span class="availability__dash">–</span>
+                <span class="availability__time">{range.end}</span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .availability {
+    margin-top: var(--space-l);
+    max-width: 48rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    padding-bottom: var(--space-xs);
+    text-align: left;
+    font-size: var(--step--1);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-ink-soft);
+  }
+
+  th,
+  td {
+    padding: var(--space-xs) var(--space-2xs);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: var(--weight-display);
+    border-bottom: 1.5px solid var(--color-ink);
+  }
+
+  thead th:first-child {
+    width: 24%;
+  }
+
+  tbody th {
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+    color: var(--color-ink-soft);
+  }
+
+  tbody tr + tr > * {
+    border-top: 1px solid var(--color-line);
+  }
+
+  td {
+    font-size: var(--step-1);
+    font-weight: var(--weight-medium);
+  }
+
+  .availability__day {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--color-ink-soft);
+  }
+
+  .availability__time {
+    white-space: nowrap;
+  }
+
+  /* Narrow screens: start and end times stack */
+  @media (max-width: 30rem) {
+    td {
+      font-size: var(--step-0);
+    }
+
+    .availability__dash {
+      display: none;
+    }
+
+    .availability__time {
+      display: block;
+    }
+
+    .availability__time ~ .availability__time::before {
+      content: "– ";
+    }
+  }
+</style>

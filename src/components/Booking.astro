@@ -1,12 +1,16 @@
 ---
+import Availability from "./Availability.astro";
 import Button from "./Button.astro";
 import Glyph from "./Glyph.astro";
 import SectionHead from "./SectionHead.astro";
 import Text from "./Text.astro";
+import { site } from "../config/site";
 import { getSection } from "../lib/content";
 import { mailto } from "../lib/contact";
 
 const copy = await getSection("book");
+const { calLink, calOrigin, embedScript, publicUrl } = site.booking;
+const bookingPage = calLink ? `${publicUrl.replace(/\/$/, "")}/${calLink.replace(/^\//, "")}` : null;
 ---
 
 <section class="section book" id="book" aria-labelledby="book-heading">
@@ -14,17 +18,38 @@ const copy = await getSection("book");
     <SectionHead id="book-heading" eyebrow={copy.eyebrow} heading={copy.heading} />
     <p class="book__intro"><Text value={copy.intro} /></p>
 
-    <!-- Milestone 3: availability table in three time zones -->
+    <Availability caption={copy.availability.caption} daysHeading={copy.availability.daysHeading} />
 
-    <!-- Milestone 3: Cal.com embed when booking.calLink is set; until then this fallback (F8) -->
-    <div class="booking-panel">
-      <Glyph letter="č" accent="ochre" class="booking-panel__glyph" />
-      <h3 class="booking-panel__heading"><Text value={copy.fallback.heading} /></h3>
-      <p class="booking-panel__text"><Text value={copy.fallback.text} /></p>
-      <Button href={mailto()} missing="CONTACT_EMAIL" track="email_click" trackProps={{ location: "booking" }}>
-        {copy.fallback.cta}
-      </Button>
-    </div>
+    {
+      bookingPage ? (
+        // F7, F9, F10: Cal.com inline calendar, loaded when the section is near
+        <div class="booking-embed" data-cal-embed data-cal-link={calLink} data-cal-origin={calOrigin} data-cal-script={embedScript}>
+          <div class="booking-embed__fallback" data-cal-fallback>
+            <p>
+              <Text value={copy.calendar.text} />
+            </p>
+            <Button href={bookingPage} variant="secondary">
+              {copy.calendar.link}
+            </Button>
+          </div>
+          <div class="booking-embed__calendar" id="cal-inline" />
+        </div>
+      ) : (
+        // F8: no Cal.com link yet, so ask people to email instead
+        <div class="booking-panel">
+          <Glyph letter="č" accent="ochre" class="booking-panel__glyph" />
+          <h3 class="booking-panel__heading">
+            <Text value={copy.fallback.heading} />
+          </h3>
+          <p class="booking-panel__text">
+            <Text value={copy.fallback.text} />
+          </p>
+          <Button href={mailto()} missing="CONTACT_EMAIL" track="email_click" trackProps={{ location: "booking" }}>
+            {copy.fallback.cta}
+          </Button>
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -36,19 +61,23 @@ const copy = await getSection("book");
     color: var(--color-ink-soft);
   }
 
-  /* About the size of the Cal.com inline calendar it stands in for */
+  /* Both states take about the room of the Cal.com inline calendar */
+  .booking-panel,
+  .booking-embed {
+    min-height: 32rem;
+    margin-top: var(--space-xl);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+  }
+
   .booking-panel {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--space-s);
-    min-height: 32rem;
-    margin-top: var(--space-xl);
     padding: var(--space-xl) var(--space-m);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-l);
-    background: var(--color-surface);
     text-align: center;
   }
 
@@ -65,4 +94,63 @@ const copy = await getSection("book");
     margin-bottom: var(--space-xs);
     color: var(--color-ink-soft);
   }
+
+  .booking-embed {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .booking-embed > * {
+    grid-area: 1 / 1;
+  }
+
+  .booking-embed__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    padding: var(--space-xl) var(--space-m);
+    text-align: center;
+    color: var(--color-ink-soft);
+  }
+
+  /* Once the calendar reports it's ready, the message steps aside */
+  .booking-embed[data-state="ready"] .booking-embed__fallback {
+    display: none;
+  }
+
+  .booking-embed[data-state="failed"] .booking-embed__calendar {
+    display: none;
+  }
+
+  .booking-embed__calendar {
+    width: 100%;
+    min-width: 0;
+  }
 </style>
+
+<script>
+  import { loadInlineCalendar } from "../lib/booking";
+
+  const embed = document.querySelector<HTMLElement>("[data-cal-embed]");
+
+  if (embed) {
+    // F9: only load Cal.com when the booking section is close to the viewport
+    const start = () => loadInlineCalendar(embed);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            start();
+          }
+        },
+        { rootMargin: "600px 0px" },
+      );
+      observer.observe(embed);
+    } else {
+      start();
+    }
+  }
+</script>

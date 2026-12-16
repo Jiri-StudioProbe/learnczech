@@ -2,7 +2,7 @@
 
 Website for one-to-one Czech lessons. Built with [Astro](https://astro.build) as plain static files.
 
-> **Status: Milestone 2 of 4** (all content). Every section, the placeholder system and the privacy and 404 pages are built. The availability table, the Cal.com embed and the analytics hooks come in Milestone 3. See the PRD, sections 10 and 11.
+> **Status: Milestone 3 of 4** (behaviour). All content, the availability table, Cal.com booking and the analytics hooks are built. Milestone 4 is the accessibility, performance and documentation pass. See the PRD, sections 10 and 11.
 
 The repository is **public**. Never commit phone numbers, home addresses, bank details, API keys or student information. Git history is permanent.
 
@@ -25,6 +25,7 @@ Then open http://localhost:4321.
 | `npm run preview` | Serve the last build locally |
 | `npm run check` | Type and content checks |
 | `npm run placeholders` | List every fact or piece of copy still to supply |
+| `npm test` | Check the time-zone calculations |
 
 ## Changing the wording
 
@@ -39,6 +40,39 @@ If a file is broken (a missing line, wrong indentation), the build stops with a 
 Copy that comes as running text (the "About" story, the privacy notice) sits below the second `---` line and is ordinary [Markdown](https://commonmark.org/help/): a blank line starts a new paragraph.
 
 Settings such as the contact email, LinkedIn URL, Cal.com link and teaching hours are in `src/config/site.ts`.
+
+## Teaching hours
+
+Set once, in UK time, in `src/config/site.ts` under `availability` (days, `start`, `end`). The table works out Prague and Athens times from their time zones, daylight saving included. Add a zone by adding a line to `displayZones` with an [IANA time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+
+The table is worked out when the site is built. UK, Prague and Athens change their clocks on the same days, so it's always right for them. If you add a zone that changes on other dates (New York, for example), rebuild after each change of clocks.
+
+## Turning on online booking (Cal.com)
+
+1. In Cal.com, create the 30-minute taster event and set its hours, minimum notice and buffer.
+2. Copy the event's link: the part after `cal.com/`, for example `jana/taster`.
+3. In `src/config/site.ts`, set `calLink: "jana/taster"`.
+
+That's all. The booking section then shows the Cal.com calendar instead of the "email me" panel. The calendar only loads when a visitor scrolls near it. If it can't load (or JavaScript is off), visitors see a plain link to the Cal.com page instead.
+
+For Cal.com's EU service or a self-hosted Cal.com, also change `calOrigin`, `embedScript` and `publicUrl` next to it.
+
+The loader code in `src/lib/booking.ts` is Cal.com's own embed snippet. Check it against [Cal.com's embed docs](https://cal.com/help/embedding/adding-embed) when upgrading.
+
+## Analytics
+
+Every event goes through one function, `track()` in `src/lib/track.ts`. No analytics provider is set (`analytics.provider: "none"`), so nothing is sent anywhere. In local development (`npm run dev`) events are logged to the browser console instead.
+
+| Event | When | Props |
+|---|---|---|
+| `taster_cta_click` | "Book a free taster" in the header, hero or footer | `location` |
+| `package_click` | Any package button | `package`: taster, single, ten |
+| `booking_completed` | Cal.com reports a booking (`bookingSuccessfulV2`) | none |
+| `company_enquiry_click` | Companies email button | none |
+| `email_click` | Any other email link | `location` |
+| `linkedin_click` | LinkedIn link | none |
+
+Buttons opt in with `data-track="<event>"` and `data-track-<prop>="<value>"`. `track()` only passes on the props listed above, so personal data (names, emails, booking answers) can't reach analytics.
 
 ## Placeholders
 
@@ -108,8 +142,12 @@ src/
   lib/env.ts            staging / production switch
   lib/placeholders.ts   [[TOKEN]] highlighting
   lib/contact.ts        email and LinkedIn links from the settings
+  lib/availability.ts   time-zone calculation
+  lib/booking.ts        Cal.com inline embed
+  lib/track.ts          analytics wrapper
   styles/tokens.css     design tokens
   pages/                index, privacy, 404, design review (staging only)
 scripts/check-placeholders.mjs
+tests/                  time-zone tests (npm test)
 .github/workflows/deploy.yml
 ```

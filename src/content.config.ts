@@ -86,6 +86,8 @@ export const collections = {
       eyebrow,
       heading: text,
       intro: text,
+      availability: z.object({ caption: text, daysHeading: text }),
+      calendar: z.object({ text, link: text }),
       fallback: z.object({ heading: text, text, cta: text }),
     }),
   ),
